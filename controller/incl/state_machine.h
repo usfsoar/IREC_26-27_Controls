@@ -63,8 +63,8 @@ private:
     StateMachineThread();    
     ~StateMachineThread();
 
-    int init();
-    int loop(int initStatus);
+    int init() override;
+    int loop(int initStatus) override;
 };
 
 
