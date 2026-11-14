@@ -1,3 +1,4 @@
+#include <pthread.h>
 
 namespace SNAIL
 {
@@ -5,16 +6,19 @@ namespace SNAIL
 class AbstractThread
 {
 public:
-    static int run();
+    int run();
+    void join();
 
 private:
     AbstractThread();
     ~AbstractThread();
 
-    static int taskBody();
+    int taskBody();
 
     virtual int init();
     virtual int loop(int initStatus);
+
+    pthread_t handle;
 };
 
 }
