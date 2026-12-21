@@ -15,7 +15,7 @@
 class SpiDevice {
     public: 
 
-    SpiDevice(const std::string& devpath, uint32_t speed_hz, uint8_t mode = SPI_MODE_0, uint_8 bits = 8)
+    SpiDevice(const std::string& devpath, uint32_t speed_hz, uint8_t mode = SPI_MODE_0, uint8_t bits = 8)
         : speed_hz_(speed_hz), bits_per_word_(bits), fd_(-1) {
         
 
@@ -31,12 +31,12 @@ class SpiDevice {
 
         if (::ioctl(fd_, SPI_IOC_WR_BITS_PER_WORD, &bits_per_word_) < 0){
             close_fd();
-            throw std::runtime_error("Failed to set SPI_IOC_WR_BITS_PER_WORD: " + std::string(std::strerror(errno)))
+            throw std::runtime_error("Failed to set SPI_IOC_WR_BITS_PER_WORD: " + std::string(std::strerror(errno)));
         }
 
         if (::ioctl(fd_, SPI_IOC_WR_MAX_SPEED_HZ, &speed_hz_) < 0) {
             close_fd();
-            throw std::runtime_error("Failed to set SPI_IOC_WR_MAX_SPEED_HZ: " + std::string(std::strerror(errno)))
+            throw std::runtime_error("Failed to set SPI_IOC_WR_MAX_SPEED_HZ: " + std::string(std::strerror(errno)));
         }
     }
 
@@ -63,14 +63,14 @@ class SpiDevice {
         return *this;
     }
 
-    std::vector<uint_8> transfer(const std::vector<uint8_t>& tx) {
-        std::vector<uint_8> rx(tx.size(), 0);
+    std::vector<uint8_t> transfer(const std::vector<uint8_t>& tx) {
+        std::vector<uint8_t> rx(tx.size(), 0);
 
         struct spi_ioc_transfer tr{};
         std::memset(&tr, 0, sizeof(tr));
 
         tr.tx_buf = reinterpret_cast<uintptr_t>(tx.data());
-        tr.rx_buf = reinterpret_cast<uintptr_t>(tx.data());
+        tr.rx_buf = reinterpret_cast<uintptr_t>(rx.data());
         tr.len = static_cast<uint32_t>(tx.size());
         tr.speed_hz = speed_hz_;
         tr.bits_per_word = bits_per_word_;
@@ -81,15 +81,15 @@ class SpiDevice {
             throw std::runtime_error("SPI_IOC_MESSAGE transfer failed: " + std::string(std::strerror(errno)));
         }
 
-        return rx
+        return rx;
     }
 
-    std::vector<uint_8> transfer_gapped(const std::vector<uint_8>& tx, uint16_t gap_us) {
+    std::vector<uint8_t> transfer_gapped(const std::vector<uint8_t>& tx, uint16_t gap_us) {
         const size_t n = tx.size();
         if (n==0) return {};
 
         std::vector<uint8_t> rx(n,0);
-        std::vector<struct spi_ioc_tranfer> transfers(n);
+        std::vector<struct spi_ioc_transfer> transfers(n);
         std::memset(transfers.data(), 0, sizeof(struct spi_ioc_transfer) * n);
 
         for (size_t i = 0; i < n; ++i){
@@ -103,10 +103,10 @@ class SpiDevice {
         }
 
         if (::ioctl(fd_, SPI_IOC_MESSAGE(static_cast<int>(n)), transfers.data()) < 0){
-            throw std::runtime_error("SPI_IOC_MESSAGE gapped transfer failed: " + std::string(std::strerror(error)));
+            throw std::runtime_error("SPI_IOC_MESSAGE gapped transfer failed: " + std::string(std::strerror(errno)));
         }
 
-        return rx
+        return rx;
     }
 
     protected:

@@ -6,8 +6,8 @@ int main(){
     try {
         SpiDevice spi("/dev/spidev0.0", 500000, SPI_MODE_0);
 
-        std::vector<uint_8> tx = {0xAA, 0x55, 0xFF, 0x00, 0x42};
-        std::vector<uint_8> rx = spi.transfer(tx);
+        std::vector<uint8_t> tx = {0xAA, 0x55, 0xFF, 0x00, 0x42};
+        std::vector<uint8_t> rx = spi.transfer(tx);
 
         std::cout << "SPI Loopback Test Executed\nTransmitted: ";
         for (auto b : tx) std::cout << "0x" << std::hex <<  static_cast<int>(b) << " ";
