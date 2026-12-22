@@ -1,19 +1,29 @@
 CXX ?= g++
 CXXFLAGS ?= -std=c++17 -Wall -Wextra
 
-TARGET := spi_test
-SOURCE := spi_test.cpp
-HEADER := ../../sensor/incl/spi_device.hpp
+SPI_TARGET := spi_test
+SPI_SOURCE := spi_test.cpp
+SPI_HEADER := ../../sensor/incl/spi_device.hpp
 
-.PHONY: all run clean
+BMP581_TARGET := bmp581_test
+BMP581_SOURCE := bmp581_test.cpp
+BMP581_HEADERS := ../../sensor/src/bmp581.hpp ../../sensor/incl/spi_device.hpp
 
-all: $(TARGET)
+.PHONY: all run run-bmp581 clean
 
-$(TARGET): $(SOURCE) $(HEADER)
-	$(CXX) $(CXXFLAGS) $(SOURCE) -o $@
+all: $(SPI_TARGET) $(BMP581_TARGET)
 
-run: $(TARGET)
-	./$(TARGET)
+$(SPI_TARGET): $(SPI_SOURCE) $(SPI_HEADER)
+	$(CXX) $(CXXFLAGS) $(SPI_SOURCE) -o $@
+
+$(BMP581_TARGET): $(BMP581_SOURCE) $(BMP581_HEADERS)
+	$(CXX) $(CXXFLAGS) $(BMP581_SOURCE) -o $@
+
+run: $(SPI_TARGET)
+	./$(SPI_TARGET)
+
+run-bmp581: $(BMP581_TARGET)
+	./$(BMP581_TARGET)
 
 clean:
-	rm -f $(TARGET)
+	rm -f $(SPI_TARGET) $(BMP581_TARGET)
